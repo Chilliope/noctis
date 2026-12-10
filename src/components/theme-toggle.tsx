@@ -6,13 +6,12 @@ import { useEffect, useState } from "react";
 type Theme = "dark" | "light";
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("noctis-theme");
-    const preferred = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    const initial: Theme = saved === "light" || saved === "dark" ? saved : preferred;
+    const initial: Theme = saved === "dark" ? "dark" : "light";
     document.documentElement.dataset.theme = initial;
     setTheme(initial);
     setReady(true);
