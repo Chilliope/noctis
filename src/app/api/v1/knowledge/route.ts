@@ -22,7 +22,9 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null) as { title?: unknown; content?: unknown; tags?: unknown } | null;
   const title = typeof body?.title === "string" ? body.title.trim() : "";
   const content = typeof body?.content === "string" ? body.content.trim() : "";
-  const tags = Array.isArray(body?.tags) ? body.tags.filter((tag): tag is string => typeof tag === "string").map(tag=>tag.trim()).filter(Boolean).slice(0,12) : [];
+  const tags = Array.isArray(body?.tags)
+    ? [...new Set(body.tags.filter((tag): tag is string => typeof tag === "string").map(tag => tag.trim().slice(0, 60)).filter(Boolean))].slice(0, 12)
+    : [];
   if (!title || title.length>200 || !content) return failure("A title and note content are required.", 400);
 
   const note = await prisma.knowledgeNote.create({
