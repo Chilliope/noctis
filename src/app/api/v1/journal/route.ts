@@ -19,7 +19,10 @@ export async function POST(request: NextRequest) {
   const title = typeof body?.title === "string" ? body.title.trim() : "";
   const learnedToday = typeof body?.learnedToday === "string" ? body.learnedToday.trim() : "";
   if (!title || title.length>180 || !learnedToday) return failure("Title and today's learning are required.", 400);
-  const optional = (key: string) => typeof body?.[key] === "string" && body[key].trim() ? body[key].trim().slice(0,10000) : null;
+  const optional = (key: string) => {
+    const value = body?.[key];
+    return typeof value === "string" && value.trim() ? value.trim().slice(0, 10000) : null;
+  };
   const entry = await prisma.journalEntry.create({ data: {
     userId: user.id, title, learnedToday: learnedToday.slice(0,10000),
     understood: optional("understood"), unclear: optional("unclear"),
