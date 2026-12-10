@@ -16,8 +16,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("noctis-theme");
-    const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const initial = saved === "dark" || saved === "light" ? saved : preferred;
+    const initial = saved === "dark" ? "dark" : "light";
     document.documentElement.dataset.theme = initial;
     setTheme(initial);
   }, []);
