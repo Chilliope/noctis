@@ -28,6 +28,6 @@ export function LessonCompletion({ lessonId, initialCompleted }: { lessonId: str
     <p className="mt-2 text-sm text-muted">Write a short reflection if you want to capture what clicked or what remains unclear.</p>
     <textarea value={reflection} onChange={e=>setReflection(e.target.value)} rows={3} className="field mt-4 resize-y" placeholder="What did you understand from this lesson? (optional)"/>
     {error && <p role="alert" className="mt-3 text-sm" style={{color:"var(--danger)"}}>{error}</p>}
-    <button onClick={markComplete} disabled={loading||completed} className="accent-button mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60">{loading?<LoaderCircle size={16} className="animate-spin"/>:<CheckCircle2 size={16}/ >}{completed?"Completed":loading?"Saving...":"Mark as understood"}</button>
+    <button onClick={markComplete} disabled={loading||completed} className="accent-button mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-60">{loading?<LoaderCircle size={16} className="animate-spin"/>:<CheckCircle2 size={16} />}{completed?"Completed":loading?"Saving...":"Mark as understood"}</button>
   </section>;
 }
