@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen, Brain, ChartNoAxesCombined, Compass, LayoutDashboard,
+  Brain, ChartNoAxesCombined, Compass, LayoutDashboard,
   NotebookPen, Package, Settings, LogOut, Menu, X, Sparkles,
 } from "lucide-react";
 import { useState } from "react";
