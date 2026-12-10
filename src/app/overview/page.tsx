@@ -1,62 +1,27 @@
-import { BookOpen, Brain, NotebookPen, Target } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, BookOpen, Brain, CheckCircle2, Compass, NotebookPen, Sparkles, Target } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 
-export const dynamic = "force-dynamic";
+export const dynamic="force-dynamic";
 
-export default async function OverviewPage() {
-  const user = await requireUser();
-
-  const [packageCount, moduleCount, lessonCount, completedCount] = await Promise.all([
-    prisma.package.count({ where: { status: "active" } }),
-    prisma.module.count(),
-    prisma.lesson.count(),
-    prisma.lessonProgress.count({ where: { userId: user.id, status: "completed" } }),
-  ]);
-
-  const stats = [
-    { label: "Active packages", value: packageCount, icon: BookOpen },
-    { label: "Learning modules", value: moduleCount, icon: Target },
-    { label: "Available lessons", value: lessonCount, icon: Brain },
-    { label: "Lessons completed", value: completedCount, icon: NotebookPen },
-  ];
-
-  return (
-    <div className="space-y-8">
-      <section className="border-b border-zinc-800 pb-8">
-        <p className="text-xs uppercase tracking-[.25em] text-[#d4a853]">The Silent Forge · Overview</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">Welcome back, {user.name}.</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">
-          Progress is built through deliberate practice. Return to your learning path and keep moving forward.
-        </p>
-        <p className="mt-5 text-xs italic text-zinc-600">Per aspera ad astra.</p>
-      </section>
-
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-zinc-200">Your workspace</h2>
-          <span className="text-xs text-zinc-600">Learning at your own pace</span>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map(({ label, value, icon: Icon }) => (
-            <article key={label} className="rounded-lg border border-zinc-800 bg-[#111113] p-5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-zinc-500">{label}</p>
-                <Icon size={17} className="text-[#d4a853]" strokeWidth={1.6} />
-              </div>
-              <p className="mt-4 text-3xl font-semibold tabular-nums">{value}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-lg border border-zinc-800 bg-[#111113] p-6">
-        <p className="text-xs uppercase tracking-[.2em] text-zinc-500">A principle to remember</p>
-        <h2 className="mt-3 text-xl font-medium">Comprehension over Completion.</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
-          Do not rush through a lesson just to mark it complete. Take the time to understand the idea, experiment with it, and make the knowledge your own.
-        </p>
-      </section>
-    </div>
-  );
+export default async function OverviewPage(){
+ const user=await requireUser();
+ const [packageCount,moduleCount,lessonCount,completedCount,recent]=await Promise.all([
+  prisma.package.count({where:{status:"active"}}),prisma.module.count(),prisma.lesson.count(),
+  prisma.lessonProgress.count({where:{userId:user.id,status:"completed"}}),
+  prisma.lessonProgress.findMany({where:{userId:user.id},include:{lesson:{include:{module:{include:{package:true}}}}},orderBy:{lastAccessedAt:"desc"},take:3})
+ ]);
+ const percent=lessonCount?Math.round(completedCount/lessonCount*100):0;
+ const stats=[{label:"Learning packages",value:packageCount,icon:BookOpen},{label:"Modules",value:moduleCount,icon:Compass},{label:"Available lessons",value:lessonCount,icon:Brain},{label:"Lessons understood",value:completedCount,icon:CheckCircle2}];
+ return <div className="space-y-9">
+  <section className="relative overflow-hidden rounded-[26px] border p-7 md:p-10" style={{borderColor:"var(--border)",background:"linear-gradient(115deg,color-mix(in srgb,var(--accent) 13%,var(--surface)),var(--surface) 65%)"}}>
+   <div className="absolute -right-12 -top-20 h-72 w-72 rounded-full border opacity-40" style={{borderColor:"var(--accent)"}}/><div className="absolute -right-2 -top-10 h-52 w-52 rounded-full border opacity-30" style={{borderColor:"var(--accent)"}}/>
+   <div className="relative max-w-2xl"><p className="eyebrow">The Silent Forge · Arc I</p><h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">Welcome back, {user.name}.</h1><p className="mt-4 max-w-xl text-sm leading-7 text-muted">The work is quiet, but it compounds. Choose one idea, understand it deeply, and let the next step follow.</p><div className="mt-7 flex flex-wrap gap-3"><Link href="/learning-path" className="accent-button inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold">Continue learning <ArrowUpRight size={16}/></Link><Link href="/journal" className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium" style={{borderColor:"var(--border)",background:"var(--surface)",color:"var(--foreground)"}}>Write a reflection <NotebookPen size={15}/></Link></div></div>
+  </section>
+  <section><div className="mb-4 flex items-end justify-between"><div><p className="eyebrow">Your workspace</p><h2 className="mt-1 text-lg font-semibold">A clear view of the work</h2></div><Link href="/progress" className="text-xs text-muted hover:opacity-70">Full progress <ArrowUpRight size={13} className="inline"/></Link></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{stats.map(({label,value,icon:Icon})=><article key={label} className="surface card-hover rounded-2xl p-5"><div className="flex items-center justify-between"><p className="text-xs text-muted">{label}</p><span className="rounded-lg p-2" style={{background:"color-mix(in srgb,var(--accent) 12%,transparent)",color:"var(--accent)"}}><Icon size={16}/></span></div><p className="mt-5 text-3xl font-semibold tabular-nums">{value}</p></article>)}</div></section>
+  <section className="grid gap-4 xl:grid-cols-[1.2fr_.8fr]"><article className="surface rounded-2xl p-6"><div className="flex items-center justify-between"><div><p className="eyebrow">Momentum</p><h2 className="mt-1 text-lg font-semibold">Your learning journey</h2></div><span className="text-2xl font-semibold" style={{color:"var(--accent)"}}>{percent}%</span></div><div className="mt-5 h-2 overflow-hidden rounded-full" style={{background:"var(--surface-soft)"}}><div className="h-full rounded-full" style={{width:`${percent}%`,background:"var(--accent)"}}/></div><p className="mt-3 text-xs text-muted">{completedCount} of {lessonCount} lessons completed. Keep the pace sustainable.</p><div className="mt-6 grid grid-cols-2 gap-3"><Link href="/packages" className="rounded-xl p-4 transition hover:opacity-80" style={{background:"var(--surface-soft)"}}><BookOpen size={17} style={{color:"var(--accent)"}}/><p className="mt-3 text-sm font-semibold">Explore packages</p><p className="mt-1 text-xs text-muted">Browse your curriculum</p></Link><Link href="/knowledge" className="rounded-xl p-4 transition hover:opacity-80" style={{background:"var(--surface-soft)"}}><Brain size={17} style={{color:"var(--accent)"}}/><p className="mt-3 text-sm font-semibold">Knowledge base</p><p className="mt-1 text-xs text-muted">Save what you discover</p></Link></div></article>
+  <article className="surface rounded-2xl p-6"><div className="flex items-center gap-2"><Sparkles size={16} style={{color:"var(--accent)"}}/><h2 className="text-sm font-semibold">Recently visited</h2></div>{recent.length? <div className="mt-4 space-y-3">{recent.map(item=><Link key={item.id} href={`/learn/${item.lessonId}`} className="block rounded-xl p-3 hover:opacity-75" style={{background:"var(--surface-soft)"}}><p className="text-sm font-medium">{item.lesson.title}</p><p className="mt-1 text-xs text-muted">{item.lesson.module.title}</p></Link>)}</div>:<div className="mt-5 rounded-xl p-5 text-center" style={{background:"var(--surface-soft)"}}><Target className="mx-auto" size={22} style={{color:"var(--accent)"}}/><p className="mt-3 text-sm font-medium">Start with one lesson</p><p className="mt-1 text-xs text-muted">Your recent work will appear here.</p><Link href="/packages" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold" style={{color:"var(--accent)"}}>Browse packages <ArrowUpRight size={13}/></Link></div>}</article></section>
+ <p className="text-center text-xs italic text-subtle">Per aspera ad astra.</p>
+ </div>;
 }
