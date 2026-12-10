@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, completionSchema, noteSchema } from "@/lib/validators";
+import { loginSchema, completionSchema, noteSchema } from "./validators";
 
 describe("loginSchema", () => {
   it("accepts a valid username and password", () => {
