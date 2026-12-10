@@ -15,6 +15,7 @@
 - Username/password authentication with hashed passwords and database-backed sessions
 - Overview dashboard and learning statistics
 - Create and organize learning packages, modules, and lessons
+- Structured lesson explanations and code examples
 - Lesson completion with optional reflection
 - Learning path and progress tracking
 - Personal knowledge base with tags
