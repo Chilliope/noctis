@@ -21,6 +21,15 @@ export default function LoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
+      const contentType = response.headers.get("content-type") ?? "";
+      if (!contentType.includes("application/json")) {
+        throw new Error(
+          response.status === 404
+            ? "Login API route was not found. Please refresh the app and try again."
+            : `Unexpected server response (HTTP ${response.status}).`,
+        );
+      }
+
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message ?? "Unable to sign in.");
       router.replace("/overview");
